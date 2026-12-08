@@ -15,26 +15,27 @@ const films = await getSessions();
 const home = await getHomePage();
 const pillars = home.pillars;
 
-const homeEvents = (upcoming.length ? upcoming : all.slice(-4)).slice(0, 4);
+// Upcoming gigs only, at any venue. Past gigs drop off once their date has passed.
+const homeEvents = upcoming.slice(0, 6);
 const withPoster = all.filter((e) => e.poster);
-const next = withPoster.find((e) => !e.past) || withPoster[withPoster.length - 1];
+const next = withPoster.find((e) => !e.past);
 const place = next ? next.venue.split(',')[0] : '';
-const lead = next ? (!next.past ? (place === 'Midland Records' ? 'Next up on the shop floor at Midland Records.' : `Next up at ${place}.`) : `Last up at ${place}.`) : '';
+const lead = next ? (place === 'Midland Records' ? 'Next up on the shop floor at Midland Records.' : `Next up at ${place}.`) : '';
 const line = next ? `${lead} ${next.free ? `Free, ${next.time}.` : `${next.time}.`}` : '';
 
 // "Recently in the room": newest photos and clips from past events
 const archive = past.flatMap((e) => [
-  ...e.photos.map((p) => ({ kind: 'photo', src: p.src, alt: p.alt, caption: `${e.dow} ${Number(e.day)} ${e.month} · ${e.title}`, href: `/whats-on/#${e.anchor}` })),
-  ...[...e.films, ...e.videos].map((v) => ({ kind: 'video', src: v.image, alt: v.title, title: v.title, tone: v.tone, caption: `${e.dow} ${Number(e.day)} ${e.month} · ${e.title}`, href: `/whats-on/#${e.anchor}` })),
+  ...e.photos.map((p) => ({ kind: 'photo', src: p.src, alt: p.alt, caption: `${e.dow} ${Number(e.day)} ${e.month} · ${e.title}`, href: `/gallery/#gallery-${e.slug}` })),
+  ...[...e.films, ...e.videos].map((v) => ({ kind: 'video', src: v.image, alt: v.title, title: v.title, tone: v.tone, caption: `${e.dow} ${Number(e.day)} ${e.month} · ${e.title}`, href: `/gallery/#gallery-${e.slug}` })),
 ]).slice(0, 4);
 
-const homeFilms = films.slice(0, 3);
+const homeFilms = films.filter((f) => f.url).slice(0, 3);
 const jsonLd = [{
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'NGO', '@id': `${SITE}/#organization`, name: 'Rising Sound WA Inc.', alternateName: 'Rising Sound WA',
-      description: "Not-for-profit incorporated association formed by local musicians, supporting original musical and performance works across Western Australia. Runs concerts in venues, halls, parks and public spaces, free Saturday Sessions at Midland Records in Midland, regional events, the Rising Sound Sessions filmed concert series, and a directory of original WA artists for booking.",
+      description: "Not-for-profit incorporated association formed by local musicians, supporting original musical and performance works across Western Australia. Runs concerts in venues, halls, parks and public spaces, free Saturday Sessions at Midland Records in Midland, regional events, live videos of WA performers, and a directory of original WA artists for booking.",
       url: `${SITE}/`, logo: `${SITE}/assets/logo-lockup.png`, email: settings.email,
       areaServed: { '@type': 'State', name: 'Western Australia' },
       knowsAbout: ['Original music', 'Live music', 'Songwriters rounds', 'Filmed live sessions', 'Regional touring', 'Booking local musicians', 'Perth Hills music'],
@@ -49,7 +50,7 @@ const jsonLd = [{
     { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'Rising Sound WA', url: `${SITE}/`, inLanguage: 'en-AU', publisher: { '@id': `${SITE}/#organization` } },
     {
       '@type': 'MusicVenue', '@id': `${SITE}/#midland-records`, name: 'Midland Records',
-      description: "Record shop in Midland, WA. Home of Rising Sound WA's free Saturday Sessions and the Rising Sound Sessions film series.",
+      description: "Record shop in Midland, WA. Home of Rising Sound WA's free Saturday Sessions.",
       address: { '@type': 'PostalAddress', streetAddress: '7 Spring Park Rd', addressLocality: 'Midland', addressRegion: 'WA', postalCode: '6056', addressCountry: 'AU' },
     },
   ],
@@ -58,7 +59,7 @@ const hero = dims(home.heroImage);
 ---
 <Base
   title="Rising Sound WA | Original Live Music in Midland & Across WA"
-  description="Not-for-profit run by WA musicians. Original live music: free Saturday Sessions at Midland Records, songwriters rounds, regional shows and filmed sessions."
+  description="Not-for-profit run by WA musicians. Original live music: free Saturday Sessions at Midland Records, songwriters rounds, regional shows and live videos."
   ogTitle="Rising Sound WA: let your songs fill the space"
   jsonLd={jsonLd}
 >
@@ -103,9 +104,15 @@ const hero = dims(home.heroImage);
       )}
       <div style="margin-top:56px">
         <div style="display:flex;flex-direction:column;gap:16px">
-          {homeEvents.map((e) => <EventRow e={e} showPast={e.past} />)}
+          {homeEvents.map((e) => <EventRow e={e} />)}
         </div>
-        <div style="margin-top:40px"><Button size="lg" href="/whats-on/">See all events</Button></div>
+        {homeEvents.length === 0 && (
+          <div style="border:1px solid var(--line-hairline);padding:40px 32px">
+            <p style="margin:0;color:var(--text-primary)">New dates are on the way.</p>
+            <p style="margin:8px 0 0;font-size:var(--fs-body-sm);color:var(--text-muted)">Join the mailing list below and we'll tell you as soon as the next shows are locked in.</p>
+          </div>
+        )}
+        <div style="margin-top:40px;display:flex;gap:16px;flex-wrap:wrap"><Button size="lg" href="/whats-on/">See all events</Button><Button variant="secondary" size="lg" href="/gallery/">Photos &amp; video</Button></div>
       </div>
     </div>
   </section>
@@ -134,14 +141,14 @@ const hero = dims(home.heroImage);
 
   <section style="background:#000">
     <div class="wrap">
-      <SectionHeading eyebrow="Rising Sound Sessions" title="Three songs, one take" />
+      <SectionHeading eyebrow="Watch" title="Live on the shop floor" />
       <p style="margin:24px 0 0;max-width:52ch;font-size:var(--fs-body-lg);line-height:var(--lh-body);color:var(--text-body)">{home.sessionsIntro}</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:24px;margin-top:40px">
         {homeFilms.map((s) => (
-          <VideoCard title={s.title} artist={s.song} episode={s.episode} duration={s.duration} image={s.image} tone={s.tone} url={`/sessions/#${s.anchor}`} newTab={false} />
+          <VideoCard title={s.title} artist={s.song} duration={s.duration} image={s.image} tone={s.tone} url={`/gallery/#${s.anchor}`} newTab={false} />
         ))}
       </div>
-      <div style="margin-top:40px"><Button variant="secondary" href="/sessions/">See all sessions</Button></div>
+      <div style="margin-top:40px"><Button variant="secondary" href="/gallery/">See the gallery</Button></div>
     </div>
   </section>
 
@@ -160,7 +167,7 @@ const hero = dims(home.heroImage);
             </div>
           ))}
         </div>
-        <div style="margin-top:40px"><Button variant="secondary" href="/whats-on/#past">See past events</Button></div>
+        <div style="margin-top:40px"><Button variant="secondary" href="/gallery/">Open the gallery</Button></div>
       </div>
     </section>
   )}

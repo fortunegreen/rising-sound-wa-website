@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import VideoCard from '../components/VideoCard.astro';
+import { getEvents, getSessions } from '../lib/content';
+
+// Videos with a link (the Sessions collection in the editor) go at the top.
+const films = (await getSessions()).filter((f) => f.url);
+// Then each past show that has photos or clips, newest first. Linked videos are
+// already shown at the top, so only the show's own photos and clips are listed here.
+const { past } = await getEvents();
+const shows = past.filter((e) => e.photos.length + e.videos.length > 0);
+const jsonLd = films.map((f) => ({
+  '@context': 'https://schema.org', '@type': 'VideoObject',
+  name: `${f.title}${f.song ? ` — ${f.song}` : ''} | Rising Sound WA`,
+  description: `${f.title} performing live at a Rising Sound WA show.`,
+  thumbnailUrl: f.image ? `https://www.risingsoundwa.com.au${f.image}` : undefined,
+  embedUrl: f.embed || undefined, contentUrl: f.url,
+}));
+---
+<Base
+  title="Gallery | Rising Sound WA Photos & Video"
+  description="Photos and video from Rising Sound WA shows: Saturday Sessions at Midland Records, songwriters rounds and events across WA."
+  jsonLd={jsonLd}
+>
+  <section style="background:var(--rs-voltage);color:var(--rs-bone-50)">
+    <div style="max-width:1360px;margin:0 auto;padding:clamp(48px,8vw,96px) 24px 72px">
+      <span class="eyebrow" style="color:var(--rs-voltage-300)">Gallery</span>
+      <h1 style="margin:20px 0 0;max-width:22ch;font:var(--type-display);letter-spacing:var(--ls-display);text-transform:uppercase">Recently in the room.</h1>
+      <p style="margin:24px 0 0;max-width:52ch;font-size:var(--fs-body-lg);line-height:var(--lh-body)">Photos and video from shows we've put on, newest first.</p>
+    </div>
+  </section>
+
+  {films.length > 0 && (
+    <section style="background:#000;border-bottom:1px solid var(--line-hairline)">
+      <div class="wrap">
+        <SectionHeading eyebrow="Watch" title="Live on the shop floor" />
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:40px 24px;margin-top:40px">
+          {films.map((s) => (
+            <div id={s.anchor} style="scroll-margin-top:96px">
+              <VideoCard title={s.title} artist={s.song} duration={s.duration} image={s.image} tone={s.tone} url={s.url} embed={s.embed} />
+              <p class="mono" style="margin:12px 0 0">{s.meta}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section style="background:#000">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:72px">
+      {shows.map((e) => (
+        <div id={`gallery-${e.slug}`} style="scroll-margin-top:96px">
+          <span class="mono" style="color:var(--rs-amber)">{e.dow} {Number(e.day)} {e.month} {e.date.slice(0, 4)} · {e.venue.split(',')[0]}</span>
+          <h2 style="margin:12px 0 0;font:var(--type-h2);letter-spacing:var(--ls-heading);text-transform:uppercase;color:var(--rs-bone-50)">{e.title}</h2>
+          {e.videos.length > 0 && (
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:32px">
+              {e.videos.map((v) => <VideoCard title={v.title} artist={v.song} duration={v.duration} image={v.image} tone={v.tone} url={v.url} embed={v.embed} />)}
+            </div>
+          )}
+          {e.photos.length > 0 && (
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:24px">
+              {e.photos.map((p) => (
+                <a href={p.src} class="photo" style="aspect-ratio:4/3" data-lightbox data-alt={p.alt} data-caption={`${e.dow} ${Number(e.day)} ${e.month} · ${e.title}${p.credit ? ` · Photo: ${p.credit}` : ''}`}>
+                  <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+      {shows.length === 0 && films.length === 0 && (
+        <p style="margin:0;color:var(--text-primary)">Photos and video from our shows will appear here.</p>
+      )}
+    </div>
+  </section>
+
+  <section style="background:var(--rs-ink-900);border-top:1px solid var(--line-hairline)">
+    <div style="max-width:1360px;margin:0 auto;padding:clamp(48px,8vw,96px) 24px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
+      <div>
+        <h2 style="margin:0;font:var(--type-h2);letter-spacing:var(--ls-heading);text-transform:uppercase;color:var(--rs-bone-50)">Come to the next one.</h2>
+        <p style="margin:16px 0 0;max-width:52ch;line-height:var(--lh-body);color:var(--text-body)">The best way to hear it is in the room.</p>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <Button size="lg" href="/whats-on/">See what's on</Button>
+        <Button variant="secondary" size="lg" href="/get-involved/">Get involved</Button>
+      </div>
+    </div>
+  </section>
+</Base>

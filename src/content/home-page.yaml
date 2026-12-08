@@ -13,13 +13,13 @@ secondaryLink: /get-involved/
 joinEyebrow: Get involved
 joinHeading: Join the room.
 joinBody: >-
-  Members keep the free sessions free. Musicians get stages. Venues get
-  audiences. There is a way in for all three.
+  Membership builds the community, grows the networks and helps everyone keep
+  doing what they love. Musicians get stages. Venues get audiences. There is a
+  way in for all three.
 joinButtonLabel: 'Become a member '
 joinButtonLink: /get-involved/#membership
 sessionsIntro: >-
-  Short-form filmed concerts capturing original WA performers, recorded on the
-  shop floor at Midland Records.
+  Original WA performers, filmed live at our shows.
 whatWeDoEyebrow: What we do
 whatWeDoStatement: >-
   Atmosphere matters. Original work matters. Both deserve more care than they
@@ -29,7 +29,7 @@ pillars:
     body: Live music in venues, halls, parks and unexpected spaces across WA.
   - title: Regional events
     body: Bringing music to towns outside the city.
-  - title: Rising Sound Sessions
-    body: Short-form filmed concerts capturing original WA performers.
+  - title: Songwriter nights
+    body: Songwriters rounds and series like Season Songbirds, where the stories behind the songs get heard.
   - title: Connecting performers with stages
     body: Matching musicians and venues.
