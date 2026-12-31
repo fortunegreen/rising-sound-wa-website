@@ -6,19 +6,24 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "payments.risingsoundwa.com.au", "custom_domain": true }],
+  // The custom domain creates the DNS record. The route is needed as well, because the public site has a wildcard
+  // route (*.risingsoundwa.com.au/*) that would otherwise answer for this hostname.
+  "routes": [
+    { "pattern": "payments.risingsoundwa.com.au", "custom_domain": true },
+    { "pattern": "payments.risingsoundwa.com.au/*", "zone_name": "risingsoundwa.com.au" }
+  ],
   "observability": { "enabled": true },
-  "d1_databases": [{ "binding": "DB", "database_name": "rising-sound-payments", "database_id": "PASTE-DATABASE-ID-HERE" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "rising-sound-payments", "database_id": "96633bcd-0c5a-40a9-9088-13c6c4a2a0a9" }],
   "r2_buckets": [{ "binding": "INVOICES", "bucket_name": "rising-sound-invoices" }],
   "ratelimits": [{ "name": "LIMITER", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }],
   "vars": {
     "ALLOWED_ORIGINS": "https://www.risingsoundwa.com.au,https://risingsoundwa.com.au",
     "ADMIN_URL": "https://payments.risingsoundwa.com.au/admin",
     // From Cloudflare Access. The admin list stays locked until both are filled in.
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": "",
+    "ACCESS_TEAM_DOMAIN": "fortunegreen.cloudflareaccess.com",
+    "ACCESS_AUD": "6bc5413a07d36fa4c351738a050663650ac2ffa3c31df17944776e5805467c83",
     // Optional email alerts (reference number only). Also needs the RESEND_API_KEY secret.
-    "NOTIFY_FROM": "",
-    "NOTIFY_TO": ""
+    "NOTIFY_FROM": "Rising Sound WA Payments <payments@news.risingsoundwa.com.au>",
+    "NOTIFY_TO": "jon@risingsoundwa.com.au"
   }
 }
