@@ -11,8 +11,9 @@ interface Props {
   ogTitle?: string;
   jsonLd?: object[];
   noindex?: boolean;
+  analytics?: boolean;
 }
-const { title, description, ogImage = '/assets/og-share.jpg', ogTitle, jsonLd = [], noindex = import.meta.env.PUBLIC_ADMIN_BUILD === '1' } = Astro.props;
+const { title, description, ogImage = '/assets/og-share.jpg', ogTitle, jsonLd = [], noindex = import.meta.env.PUBLIC_ADMIN_BUILD === '1', analytics = true } = Astro.props;
 const settings = await getSettings();
 const path = Astro.url.pathname;
 const canonical = `${SITE}${path}`;
@@ -24,11 +25,13 @@ const main = [
   { href: '/gallery/', label: 'Gallery' },
   { href: '/artists/', label: 'Artists' },
   { href: '/contact/', label: 'Contact' },
+  { href: '/musicians-payments/', label: 'Musicians Payments' },
 ];
 const footerNav = [
   { href: '/', label: 'Home' }, { href: '/about/', label: 'About' }, { href: '/whats-on/', label: 'Events' },
   { href: '/gallery/', label: 'Gallery' }, { href: '/artists/', label: 'Artists' },
   { href: '/get-involved/', label: 'Get involved' }, { href: '/contact/', label: 'Contact' },
+  { href: '/musicians-payments/', label: 'Musicians Payments' },
 ];
 const social = [
   { label: 'Instagram', url: settings.instagram },
@@ -58,6 +61,7 @@ const social = [
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&family=Space+Mono:wght@400;700&display=swap" />
   {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  {analytics && <Fragment>
   <!-- Google tag (gtag.js) -->
   <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-7LQKEJ65RX"></script>
   <script is:inline>
@@ -66,6 +70,7 @@ const social = [
     gtag('js', new Date());
     gtag('config', 'G-7LQKEJ65RX');
   </script>
+  </Fragment>}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>

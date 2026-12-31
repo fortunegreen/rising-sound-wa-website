@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import { PAYMENTS_API, getSettings } from '../lib/content';
+const s = await getSettings();
+const states = ['WA', 'ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC'];
+---
+<Base
+  title="Musicians Payments | Rising Sound WA"
+  description="Played a Rising Sound WA show? Send us your invoice, bank and super details so we can pay you."
+  analytics={false}
+>
+  <section style="background:#000;border-bottom:1px solid var(--line-hairline)">
+    <div style="max-width:1360px;margin:0 auto;padding:clamp(48px,8vw,96px) 24px 72px">
+      <span class="eyebrow" style="color:var(--rs-amber)">For performers</span>
+      <h1 style="margin:20px 0 0;max-width:20ch;font:var(--type-display);letter-spacing:var(--ls-display);text-transform:uppercase;color:var(--rs-bone-50)">Musicians Payments</h1>
+      <p style="margin:24px 0 0;max-width:56ch;font-size:var(--fs-body-lg);line-height:var(--lh-body);color:var(--text-body)">Played a show for us? Fill this in and attach your tax invoice so we can pay you and your super.</p>
+    </div>
+  </section>
+
+  <section style="background:var(--rs-ink-900)">
+    <div class="pay">
+      <div id="pay-done" class="pay__box" tabindex="-1" hidden>
+        <h2>Thanks, we've got it.</h2>
+        <p>Your reference is <strong id="pay-ref"></strong>. Keep it in case you need to ask us about this payment.</p>
+        <p>Something to fix? Email <a href={`mailto:${s.email}`}>{s.email}</a> with your reference. Please don't email your bank details.</p>
+      </div>
+
+      <form id="pay-form" class="pay__box" method="post" enctype="multipart/form-data" action={`${PAYMENTS_API}/submit`}>
+        <p class="pay__note">Every field is required except the super fund's USI. Please don't include your tax file number here or on your invoice.</p>
+
+        <fieldset>
+          <legend>About you</legend>
+          <div class="pay__grid">
+            <div class="rs-field"><label class="rs-label" for="p-name">Full name</label><input class="rs-input" id="p-name" name="name" required maxlength="120" autocomplete="name" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-email">Email</label><input class="rs-input" id="p-email" name="email" type="email" required maxlength="200" autocomplete="email" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-phone">Phone</label><input class="rs-input" id="p-phone" name="phone" type="tel" required maxlength="30" autocomplete="tel" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-dob">Date of birth</label><input class="rs-input" id="p-dob" name="dob" type="date" required autocomplete="bday" /></div>
+            <div class="rs-field pay__wide"><label class="rs-label" for="p-street">Residential street address</label><input class="rs-input" id="p-street" name="street" required maxlength="200" autocomplete="address-line1" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-suburb">Suburb or town</label><input class="rs-input" id="p-suburb" name="suburb" required maxlength="100" autocomplete="address-level2" /></div>
+            <div class="pay__pair">
+              <div class="rs-field"><label class="rs-label" for="p-state">State</label><select class="rs-input" id="p-state" name="state" required autocomplete="address-level1">{states.map((x) => <option>{x}</option>)}</select></div>
+              <div class="rs-field"><label class="rs-label" for="p-postcode">Postcode</label><input class="rs-input" id="p-postcode" name="postcode" required inputmode="numeric" maxlength="4" autocomplete="postal-code" /></div>
+            </div>
+            <div class="rs-field"><label class="rs-label" for="p-abn">ABN</label><input class="rs-input" id="p-abn" name="abn" required inputmode="numeric" maxlength="20" placeholder="11 digits" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-gst">Registered for GST?</label><select class="rs-input" id="p-gst" name="gst" required><option value="">Choose one</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>The gig</legend>
+          <div class="pay__grid">
+            <div class="rs-field pay__wide"><label class="rs-label" for="p-gig">Gig or event</label><input class="rs-input" id="p-gig" name="gig" required maxlength="200" placeholder="e.g. Saturday Sessions, Midland Records" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-gigdate">Date you played</label><input class="rs-input" id="p-gigdate" name="gigDate" type="date" required /></div>
+            <div class="rs-field"><label class="rs-label" for="p-amount">Invoice total ($)</label><input class="rs-input" id="p-amount" name="amount" required inputmode="decimal" maxlength="12" placeholder="e.g. 250.00" /><span class="rs-field__hint">Include GST if you charge it.</span></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Bank account</legend>
+          <div class="pay__grid">
+            <div class="rs-field pay__wide"><label class="rs-label" for="p-acctname">Name on the account</label><input class="rs-input" id="p-acctname" name="accountName" required maxlength="120" autocomplete="off" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-bsb">BSB</label><input class="rs-input" id="p-bsb" name="bsb" required inputmode="numeric" maxlength="9" placeholder="6 digits" autocomplete="off" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-acct">Account number</label><input class="rs-input" id="p-acct" name="accountNumber" required inputmode="numeric" maxlength="14" autocomplete="off" /></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Super fund</legend>
+          <div class="pay__grid">
+            <div class="rs-field pay__wide"><label class="rs-label" for="p-fund">Fund name</label><input class="rs-input" id="p-fund" name="fundName" required maxlength="160" autocomplete="off" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-member">Your membership number</label><input class="rs-input" id="p-member" name="memberNumber" required maxlength="40" autocomplete="off" /></div>
+            <div class="rs-field"><label class="rs-label" for="p-usi">USI (optional)</label><input class="rs-input" id="p-usi" name="usi" maxlength="24" autocomplete="off" /><span class="rs-field__hint">Unique Superannuation Identifier. It's usually on your fund's website or statement.</span></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Tax invoice</legend>
+          <div class="rs-field"><label class="rs-label" for="p-invoice">Attach your invoice</label><input class="rs-input" id="p-invoice" name="invoice" type="file" required accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" /><span class="rs-field__hint">PDF, JPG or PNG, up to 10 MB.</span></div>
+        </fieldset>
+
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="pay__note">We use these details only to pay you, pay your super and keep our financial records. Only the people who handle Rising Sound WA's payments can see them. Questions? Email <a href={`mailto:${s.email}`}>{s.email}</a>.</p>
+        <p class="pay__error" id="pay-error" role="alert" hidden></p>
+        <div><Button type="submit" size="lg">Send my details</Button></div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pay { max-width: 860px; margin: 0 auto; padding: clamp(40px,7vw,80px) 24px; }
+  .pay__box { background: var(--surface-1); border: 1px solid var(--line-hairline); padding: clamp(24px,5vw,40px); }
+  form.pay__box { display: grid; gap: 40px; }
+  #pay-done h2 { font: var(--type-h2); letter-spacing: var(--ls-heading); text-transform: uppercase; }
+  #pay-done p { margin: 16px 0 0; line-height: var(--lh-body); color: var(--text-body); }
+  .pay fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .pay legend { padding: 0; margin: 0 0 20px; font: var(--type-h3); color: var(--rs-bone-50); }
+  .pay__grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; align-items: start; }
+  .pay__wide { grid-column: 1 / -1; }
+  .pay__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pay .rs-input { color-scheme: dark; scroll-margin-top: 250px; box-sizing: border-box; min-width: 0; }
+  .pay__note { margin: 0; font-size: var(--fs-body-sm); line-height: var(--lh-body); color: var(--text-body); }
+  .pay__error, .pay :global(.pay__fielderr) { margin: 0; font-size: var(--fs-body-sm); color: var(--rs-flare-300); }
+  .pay .rs-input[aria-invalid="true"] { border-color: var(--rs-flare-300); }
+  @media (max-width: 620px) { .pay__grid { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+<script>
+  const form = document.getElementById('pay-form') as HTMLFormElement;
+  const err = document.getElementById('pay-error')!;
+  const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+  const MAX = 10 * 1024 * 1024;
+
+  function clearErrors() {
+    err.hidden = true;
+    form.querySelectorAll('.pay__fielderr').forEach((n) => n.remove());
+    form.querySelectorAll('[aria-invalid]').forEach((n) => { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby'); });
+  }
+  function showErrors(errors: Record<string, string>) {
+    let first: HTMLElement | null = null;
+    for (const [name, message] of Object.entries(errors)) {
+      const input = form.elements.namedItem(name) as HTMLElement | null;
+      if (!input) continue;
+      const p = document.createElement('p');
+      p.className = 'pay__fielderr'; p.id = `${input.id}-err`; p.textContent = message;
+      input.after(p);
+      input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', p.id);
+      first ??= input;
+    }
+    first?.focus();
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (btn.disabled) return;
+    clearErrors();
+    const file = (form.elements.namedItem('invoice') as HTMLInputElement).files?.[0];
+    if (file && file.size > MAX) { showErrors({ invoice: 'That file is over 10 MB. Please attach a smaller one.' }); return; }
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
+    let data: { ok?: boolean; ref?: string; error?: string; errors?: Record<string, string> } = {};
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      data = await res.json();
+    } catch { data = { error: "We couldn't confirm that was sent. Check your connection and try again." }; }
+    btn.disabled = false; btn.textContent = label;
+    if (data.ok) {
+      form.reset(); form.hidden = true;
+      document.getElementById('pay-ref')!.textContent = data.ref ?? '';
+      const done = document.getElementById('pay-done')!;
+      done.hidden = false; done.focus(); done.scrollIntoView({ block: 'center' });
+      return;
+    }
+    err.textContent = data.error || 'Please check the fields marked above.'; err.hidden = false;
+    if (data.errors) showErrors(data.errors);
+  });
+</script>

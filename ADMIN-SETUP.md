@@ -16,7 +16,7 @@ How it fits together
 
 ## 1. Add these changes to the repo
 Copy the changed files into the repo on a branch (see the file list in the chat), run `npm install`,
-then `npm run build` to check the public site still builds (it must say "8 page(s) built"), commit and push.
+then `npm run build` to check the public site still builds (it must say "9 page(s) built"), commit and push.
 
 ## 2. Create the GitHub App (Keystatic does most of it)
 1. In the project folder run `npm run dev:github` and open http://localhost:4321/keystatic

@@ -10,6 +10,7 @@
     "build:admin": "node scripts/optimise-images.mjs && ADMIN=1 PUBLIC_ADMIN_BUILD=1 PUBLIC_KEYSTATIC_STORAGE=github astro build",
     "preview": "astro preview",
     "deploy": "npm run build && wrangler deploy -c wrangler.jsonc",
+    "deploy:payments": "wrangler deploy -c payments-worker/wrangler.jsonc",
     "optimise-images": "node scripts/optimise-images.mjs --force"
   },
   "dependencies": {

@@ -5,6 +5,8 @@ import sizes from '../image-sizes.json';
 const reader = createReader(process.cwd(), keystaticConfig);
 
 export const API_BASE = 'https://email-worker.misty-recipe-db89.workers.dev';
+/** Private Worker behind the Musicians Payments form (see PAYMENTS-SETUP.md). */
+export const PAYMENTS_API = import.meta.env.PUBLIC_PAYMENTS_API || 'https://payments.risingsoundwa.com.au';
 export const SITE = 'https://www.risingsoundwa.com.au';
 
 export const asset = (name?: string | null) => (name ? (name.startsWith('/') ? name : `/assets/${name}`) : '');
